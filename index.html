@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Social | FB Marketing Agency</title>
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        /* =========================================
+           CSS Variables & Reset (Dark Mode SaaS)
+           ========================================= */
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-card: #111827;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-primary: #3b82f6; /* Vibrant Blue */
+            --accent-secondary: #8b5cf6; /* Vibrant Purple */
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --border-color: #1f2937;
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* =========================================
+           Typography & Utilities
+           ========================================= */
+        h1, h2, h3 {
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        /* =========================================
+           Navigation
+           ========================================= */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        /* =========================================
+           Hero Section
+           ========================================= */
+        .hero {
+            padding: 6rem 0;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            max-width: 800px;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: var(--text-muted);
+            max-width: 600px;
+        }
+
+        /* =========================================
+           Services Grid
+           ========================================= */
+        .services {
+            padding: 4rem 0;
+        }
+
+        .services-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .services-header h2 {
+            font-size: 2.5rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-primary);
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* =========================================
+           Booking Form Section
+           ========================================= */
+        .booking-section {
+            padding: 5rem 0;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .booking-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: var(--bg-dark);
+            padding: 3rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .booking-container h2 {
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .booking-container > p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Form Status Messages */
+        #form-status {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            display: none;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .status-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .status-error {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        /* =========================================
+           Footer
+           ========================================= */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .booking-container {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Navigation -->
+        <nav>
+            <div class="logo">Apex<span class="text-gradient">Social</span></div>
+            <a href="#book" class="btn btn-primary">Book Discovery Call</a>
+        </nav>
+
+        <!-- Hero Section -->
+        <header class="hero">
+            <h1>Scale Your Brand with <span class="text-gradient">Data-Driven FB Ads</span></h1>
+            <p>We help e-commerce and SaaS companies multiply their revenue using advanced Facebook & Instagram advertising strategies.</p>
+            <a href="#book" class="btn btn-primary" style="margin-top: 1rem; padding: 1rem 2rem; font-size: 1.1rem;">Get Your Free Audit</a>
+        </header>
+
+        <!-- Services Section -->
+        <section class="services">
+            <div class="services-header">
+                <h2>Our <span class="text-gradient">Expertise</span></h2>
+            </div>
+            <div class="grid">
+                <div class="card">
+                    <h3>🎯 Precision Targeting</h3>
+                    <p>We find your ideal customers using advanced pixel data, lookalike audiences, and behavioral targeting to lower your CPA.</p>
+                </div>
+                <div class="card">
+                    <h3>🎨 Creative Studio</h3>
+                    <p>Our in-house design team creates scroll-stopping video and image creatives that convert viewers into buyers.</p>
+                </div>
+                <div class="card">
+                    <h3>📈 Funnel Optimization</h3>
+                    <p>We don't just run ads. We analyze your entire sales funnel to maximize Average Order Value and Lifetime Value.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Booking Section -->
+    <section id="book" class="booking-section">
+        <div class="container">
+            <div class="booking-container">
+                <h2>Ready to Scale?</h2>
+                <p>Book a free 30-minute strategy session with our growth experts.</p>
+
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label for="client_name">Full Name *</label>
+                        <input type="text" id="client_name" required placeholder="John Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="client_email">Email Address *</label>
+                        <input type="email" id="client_email" required placeholder="john@company.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="client_phone">Phone Number</label>
+                        <input type="tel" id="client_phone" placeholder="+1 (555) 000-0000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="service_interest">Primary Goal</label>
+                        <select id="service_interest">
+                            <option value="Lead Generation">Lead Generation</option>
+                            <option value="E-commerce Sales">E-commerce Sales</option>
+                            <option value="App Installs">App Installs</option>
+                            <option value="Brand Awareness">Brand Awareness</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="appointment_date">Preferred Date & Time *</label>
+                        <input type="datetime-local" id="appointment_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Tell us about your business</label>
+                        <textarea id="notes" rows="4" placeholder="Current monthly ad spend, target audience, etc."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;" id="submit-btn">
+                        Confirm Booking
+                    </button>
+
+                    <div id="form-status"></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Apex Social Marketing Agency. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- =========================================
+         Vanilla JavaScript & Supabase Logic
+         ========================================= -->
+    <script>
+        // 1. Initialize Supabase
+        // REPLACE THESE WITH YOUR ACTUAL SUPABASE URL AND ANON KEY
+        const SUPABASE_URL = 'https://kbwffbdisobqzfuqnnly.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_PDmDHcGp6TrXiOTOOFZ0ow_x-8EtcUA';
+        
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // 2. DOM Elements
+        const form = document.getElementById('booking-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const statusDiv = document.getElementById('form-status');
+
+        // 3. Form Submit Handler
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent page reload
+
+            // Update UI to show loading state
+            submitBtn.textContent = 'Booking...';
+            submitBtn.disabled = true;
+            statusDiv.style.display = 'none';
+            statusDiv.className = '';
+
+            // Gather data from inputs
+            const appointmentData = {
+                client_name: document.getElementById('client_name').value,
+                client_email: document.getElementById('client_email').value,
+                client_phone: document.getElementById('client_phone').value,
+                service_interest: document.getElementById('service_interest').value,
+                // Convert local datetime to ISO string for Postgres
+                appointment_date: new Date(document.getElementById('appointment_date').value).toISOString(),
+                notes: document.getElementById('notes').value,
+                status: 'pending'
+            };
+
+            try {
+                // 4. Insert data into Supabase
+                const { data, error } = await supabaseClient
+                    .from('appointments')
+                    .insert([appointmentData]);
+
+                if (error) {
+                    console.error('Supabase Error:', error);
+                    throw error;
+                }
+
+                // 5. Handle Success
+                statusDiv.textContent = 'Success! Your strategy session has been booked. We will email you shortly.';
+                statusDiv.classList.add('status-success');
+                statusDiv.style.display = 'block';
+                form.reset(); // Clear the form
+
+            } catch (error) {
+                // 6. Handle Error
+                console.error('Submission Error:', error);
+                statusDiv.textContent = 'Oops! Something went wrong. Please try again or contact us directly.';
+                statusDiv.classList.add('status-error');
+                statusDiv.style.display = 'block';
+            } finally {
+                // Reset button state
+                submitBtn.textContent = 'Confirm Booking';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
+
